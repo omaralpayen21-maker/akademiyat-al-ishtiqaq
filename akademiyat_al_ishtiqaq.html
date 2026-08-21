@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أكاديمية الاشتقاق - بكالوريا سوريا 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c151c;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:18px}
+.card{background:#1d3041;border-radius:24px;padding:22px;box-shadow:0 8px 30px #0006}
+h1{margin:4px 0 8px;font-size:30px}.sub{opacity:.8}
+button{font-family:inherit;border:0;border-radius:14px;padding:15px;width:100%;margin:7px 0;font-size:17px;cursor:pointer}
+.level{color:#111;font-weight:bold}.green{background:#7ed957}.yellow{background:#ffd166}.red{background:#ff6b6b}
+#question{font-size:22px;line-height:1.8;margin:18px 0}
+.answer{background:#f1f3f5;color:#18212a;text-align:right}
+.answer:disabled{opacity:.75}
+.answer.correct{background:#78e08f}.answer.wrong{background:#ff8a8a}
+#timer{font-size:22px;font-weight:bold;margin:10px;color:#ffd166}
+#progress{height:10px;background:#10202c;border-radius:10px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#ffd166;transition:width .2s}
+.solution{background:#102936;border-radius:16px;padding:18px;text-align:right;line-height:2;font-size:16px;margin-top:12px}
+.solution h3{margin-top:0;color:#ffd166}
+.next{background:#ffd166;color:#111;font-weight:bold;display:none}
+.secondary{background:#31495b;color:#fff}
+#menu button{margin:10px 0}.badge{display:inline-block;background:#10202c;padding:6px 10px;border-radius:20px;margin:4px}
+.paper{border-right:4px solid #ffd166}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div id="menu">
+<h1>🧠 أكاديمية الاشتقاق</h1>
+<div class="sub">بكالوريا سوريا 2026 • وحدة الاشتقاق</div>
+<p style="line-height:1.8">30 سؤالاً متدرجاً: مشتقات، دراسة تغيرات، قيم حدية، مماسات، ومعادلات على شكل تابع.</p>
+<button class="level green" onclick="start(0)">🟢 المستوى 1 — تدريب الكتاب</button>
+<button class="level yellow" onclick="start(1)">🟡 المستوى 2 — دراسة التغيرات</button>
+<button class="level red" onclick="start(2)">🔴 المستوى 3 — تحدي الأوائل</button>
+</div>
+
+<div id="game" style="display:none">
+<h1>🧠 أكاديمية الاشتقاق</h1>
+<div id="meta"></div>
+<div id="progress"><div id="bar"></div></div>
+<div id="timer"></div>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="solution" class="solution" style="display:none"></div>
+<button id="next" class="next" onclick="goNext()">➡️ السؤال التالي</button>
+</div>
+
+<div id="result" style="display:none"></div>
+</div></div>
+
+<script>
+const banks=[
+[
+{type:"اختيار",q:"إذا كان f(x)=x³−3x، فإن جذور f'(x) هي:",a:["−1 و 1","0 فقط","−3 و 3","لا يوجد"],c:0,s:["f'(x)=3x²−3.","نحل 3x²−3=0.","3(x²−1)=0 ⟹ x²=1.","إذن x=−1 أو x=1."]},
+{type:"اختيار",q:"مشتقة التابع f(x)=(x²+1)² هي:",a:["4x(x²+1)","2x²+1","4x","2(x²+1)"],c:0,s:["قاعدة السلسلة: مشتقة u² هي 2u·u'.","u=x²+1 و u'=2x.","إذن f'(x)=2(x²+1)·2x=4x(x²+1)."]},
+{type:"اختيار",q:"مشتقة f(x)=1/x هي:",a:["−1/x²","1/x²","−x²","1"],c:0,s:["نكتب f(x)=x^−1.","f'(x)=−1·x^−2.","إذن f'(x)=−1/x²."]},
+{type:"اختيار",q:"ميل المماس للمنحني y=f(x) عند x=a يساوي:",a:["f'(a)","f(a)","a","0 دائماً"],c:0,s:["بتعريف المشتقة، معامل توجيه المماس عند x=a هو f'(a)."]},
+{type:"اختيار",q:"إذا كان f'(x)>0 على مجال، فإن f تكون:",a:["متزايدة","متناقصة","ثابتة","غير معرفة"],c:0,s:["إشارة المشتقة الموجبة تعني أن التابع متزايد على المجال."]},
+{type:"اختيار",q:"إذا كان f'(x)<0 على مجال، فإن f تكون:",a:["متناقصة","متزايدة","ثابتة","دورية"],c:0,s:["إشارة المشتقة السالبة تعني أن التابع متناقص على المجال."]},
+{type:"ورقي",q:"✍️ على الورقة: اشتق f(x)=(2x−1)^3 ثم احسب f'(1).",answer:"f'(x)=6(2x−1)^2، ومنه f'(1)=6.",s:["نطبق قاعدة السلسلة.","f'(x)=3(2x−1)^2·2=6(2x−1)^2.","عند x=1: f'(1)=6."]},
+{type:"ورقي",q:"✍️ على الورقة: للتابع f(x)=x²−4x+1، أوجد جذور f'(x).",answer:"x=2.",s:["f'(x)=2x−4.","نحل 2x−4=0.","إذن x=2."]},
+{type:"اختيار",q:"إذا كانت f'(a)=0 وتغيرت إشارة f' من − إلى + عند a، فـ a تمثل:",a:["قيمة صغرى محلية","قيمة عظمى محلية","لا شيء","مقارباً"],c:0,s:["− إلى + يعني تناقصاً ثم تزايداً.","إذن للتابع قيمة صغرى محلية عند a."]},
+{type:"اختيار",q:"أي عبارة صحيحة عن نقاط انعدام المشتقة؟",a:["قد تكون نقاطاً حرجة وتحتاج لدراسة الإشارة","هي دائماً قيم عظمى","هي دائماً قيم صغرى","هي مقاربات"],c:0,s:["f'(x)=0 تعطي نقاطاً حرجة محتملة.","لكن الحكم عظمى/صغرى يحتاج دراسة تغير إشارة المشتقة."]}
+],
+[
+{type:"ورقي",q:"✍️ دراسة تغيرات: f(x)=x³−3x. أوجد f'، نقاط انعدامها، واتجاه التغير.",answer:"f'=3(x−1)(x+1). متزايدة على ]−∞,−1[ و ]1,+∞[، متناقصة على ]−1,1[.",s:["f'(x)=3x²−3=3(x−1)(x+1).","جذور المشتقة: −1 و1.","إشارة f': موجبة خارج [−1,1] وسالبة داخله.","إذن التابع متزايد ثم متناقص ثم متزايد."]},
+{type:"اختيار",q:"للدالة f(x)=x³−3x، قيمة f(−1) هي:",a:["2","−2","0","4"],c:0,s:["f(−1)=−1+3=2."]},
+{type:"اختيار",q:"للدالة السابقة، قيمة f(1) هي:",a:["−2","2","0","1"],c:0,s:["f(1)=1−3=−2."]},
+{type:"اختيار",q:"المعادلة x³−3x=2، باستخدام دراسة التغيرات، لها:",a:["حل واحد فقط","حلّان","ثلاثة حلول","لا حل"],c:0,s:["نكتب f(x)=2.","القيمة العظمى المحلية هي 2 عند x=−1، بينما باقي فروع التابع لا تتجاوز 2 إلا عند نقطة التماس نفسها.","إذن الحل الحقيقي الوحيد هو x=−1."]},
+{type:"ورقي",q:"✍️ للتابع f(x)=x³−3x+2: حدّد القيم الحدية المحلية.",answer:"عظمى محلية 4 عند x=−1، وصغرى محلية 0 عند x=1.",s:["f'(x)=3(x²−1).","تنعدم عند −1 و1، وإشارة المشتقة + ثم − ثم +.","إذن عظمى عند −1 وصغرى عند 1.","f(−1)=4 و f(1)=0."]},
+{type:"اختيار",q:"إذا كان جدول إشارة f' هو + ثم 0 ثم −، فالنقطة تمثل:",a:["عظمى محلية","صغرى محلية","مقارب","نقطة عدم تعريف"],c:0,s:["التابع ينتقل من التزايد إلى التناقص، لذلك توجد عظمى محلية."]},
+{type:"ورقي",q:"✍️ تابع f(x)=x²−4x+3. ادرس تغيراته وحدد القيمة الصغرى.",answer:"متناقص على ]−∞,2[ ومتزايد على ]2,+∞[، والصغرى −1 عند x=2.",s:["f'(x)=2x−4=2(x−2).","f'<0 عندما x<2 و f'>0 عندما x>2.","إذن صغرى عند x=2.","f(2)=4−8+3=−1."]},
+{type:"اختيار",q:"حل المعادلة f(x)=m بعد معرفة جدول تغيرات f يعتمد أساساً على:",a:["عدد تقاطعات المستقيم y=m مع المنحني","قيمة m وحدها دون الرسم","المجال فقط","المشتقة الثانية فقط"],c:0,s:["المعادلة f(x)=m تعني نقاط تقاطع المنحني y=f(x) مع المستقيم الأفقي y=m.","عدد التقاطعات يعطي عدد الحلول."]},
+{type:"اختيار",q:"إذا كانت f متناقصة تماماً على مجال، فإن المعادلة f(x)=k على هذا المجال لها:",a:["حل واحد على الأكثر","ثلاثة حلول دائماً","حلّان دائماً","عدد لا نهائي دائماً"],c:0,s:["التناقص التام يمنع تساوي قيمتين مختلفتين للتابع، لذلك يوجد حل واحد على الأكثر."]},
+{type:"ورقي",q:"✍️ للتابع f(x)=x³−3x+1: ادرس إشارة f' وحدد عدد حلول f(x)=1.",answer:"للمعادلة ثلاثة حلول: x=−√3، x=0، x=√3؟",s:["تنبيه: هنا لا نبحث مباشرة بالحدس؛ f'(x)=3(x²−1)، فتكون القيم الحدية عند −1 و1.","f(−1)=3، و f(1)=−1.","المعادلة f(x)=1 تقع بين القيمتين الحدّيتين، ولذلك لها ثلاثة حلول حقيقية.","وبالفعل x=0 حل، والحلان الآخران يوجدان على الفرعين الخارجيين."]}
+],
+[
+{type:"ورقي",q:"✍️ تحدي: f(x)=x³−3x²−9x+5. ادرس اتجاه التغير وحدد القيم الحدية.",answer:"f'=3(x−3)(x+1). متزايد خارج [−1,3] ومتناقص داخله؛ عظمى عند −1 وصغرى عند 3.",s:["f'(x)=3x²−6x−9=3(x−3)(x+1).","الجذور −1 و3.","الإشارة + ثم − ثم +.","إذن عظمى محلية عند x=−1 وصغرى محلية عند x=3.","f(−1)=10، f(3)=−22."]},
+{type:"اختيار",q:"للدالة السابقة، عدد حلول المعادلة f(x)=0 هو:",a:["ثلاثة","حل واحد","حلّان","لا حلول"],c:0,s:["لأن القيم الحدية: عظمى 10 وصغرى −22، والفرعان الخارجيان يتجهان إلى −∞ و+∞.","المستقيم y=0 يقع بين القيمتين الحدّيتين، فيقطع المنحني ثلاث مرات."]},
+{type:"ورقي",q:"✍️ تحدي معاملات: f(x)=x³+ax²−3x. إذا كانت x=1 فاصلة قيمة حدية، أوجد a.",answer:"a=1.",s:["بما أن x=1 نقطة حرجة: f'(1)=0.","f'(x)=3x²+2ax−3.","إذن 3+2a−3=0 ⟹ 2a=0 ⟹ a=0.",]},
+{type:"اختيار",q:"إذا كان f'(x)=3(x−2)^2، فهل يتغير اتجاه التابع عند x=2؟",a:["لا، يبقى متزايداً","نعم من + إلى −","نعم من − إلى +","غير ممكن معرفة ذلك"],c:0,s:["المشتقة غير سالبة، وتساوي الصفر فقط عند x=2.","لا تتغير الإشارة، لذلك لا يتغير اتجاه التابع."]},
+{type:"ورقي",q:"✍️ تابع f(x)=x+1/x على ]0,+∞[. ادرس التغيرات وحدد القيمة الصغرى.",answer:"f'=1−1/x²=(x²−1)/x²؛ متناقص حتى 1 ومتزايد بعد 1؛ الصغرى 2.",s:["مجال التعريف ]0,+∞[.","f'(x)=1−1/x²=(x²−1)/x².","على المجال المقام موجب، وإشارة المشتقة تتحدد بـ x²−1.","تنعدم عند x=1؛ سالبة قبل 1 وموجبة بعده.","إذن الصغرى f(1)=2."]},
+{type:"اختيار",q:"للدالة f(x)=x+1/x على ]0,+∞[، المعادلة f(x)=3 لها:",a:["حلّان","حل واحد","ثلاثة حلول","لا حل"],c:0,s:["القيمة الصغرى هي 2، والتابع يتناقص ثم يتزايد.","المستقيم y=3 أعلى من الصغرى، فيقطع الفرعين مرتين.","وبالحساب: x+1/x=3 ⟹ x²−3x+1=0، ولها جذران موجبان."]},
+{type:"ورقي",q:"✍️ مماس: f(x)=x²−2x+3. أوجد معادلة المماس عند x=2.",answer:"y=2x−1.",s:["f'(x)=2x−2.","ميل المماس عند 2 هو f'(2)=2.","النقطة: f(2)=4−4+3=3، أي (2,3).","معادلة المماس: y−3=2(x−2) ⟹ y=2x−1."]},
+{type:"اختيار",q:"إذا كان مماس منحني f عند x=a موازياً للمستقيم y=5x−2، فالشرط هو:",a:["f'(a)=5","f(a)=5","f'(a)=−2","a=5"],c:0,s:["التوازي يعني تساوي معاملي التوجيه، ومعامل توجيه المستقيم هو 5، لذلك f'(a)=5."]},
+{type:"ورقي",q:"✍️ تحدي معادلة: f(x)=x³−3x. ناقش عدد حلول f(x)=m حسب m.",answer:"حل واحد إذا m>2 أو m<−2؛ ثلاثة حلول إذا −2<m<2؛ وحلان متميزان إذا m=±2.",s:["من دراسة التغيرات: عظمى محلية 2 وصغرى محلية −2.","إذا كان m>2 أو m<−2 يقطع المستقيم الأفقي المنحني مرة واحدة.","إذا −2<m<2 يقطعه ثلاث مرات.","عند m=2 أو m=−2 يحدث تماس عند قيمة حدية، فيكون عدد الحلول المتميزة حلّين."]},
+{type:"اختيار",q:"في سؤال دراسة تابع كامل، الترتيب المنطقي الأقرب للحل الوزاري هو:",a:["مجال التعريف ثم المشتقة وإشارتها ثم التغيرات والقيم الحدية","الرسم ثم الجواب فقط","القيمة الحدية ثم المجال","المشتقة الثانية فقط"],c:0,s:["يبدأ الحل بتحديد المجال، ثم المشتقة، ثم حل f'=0 ودراسة الإشارة، ثم جدول التغيرات والقيم الحدية، وبعدها التطبيقات المطلوبة."]}
+]
+];
+
+let questions=[],idx=0,score=0,level=0,answerLocked=false,autoTimer=null;
+const names=["🟢 تدريب الكتاب","🟡 دراسة التغيرات","🔴 تحدي الأوائل"];
+const times=[120,300,420];
+
+function start(n){
+ level=n; questions=banks[n]; idx=0; score=0;
+ document.getElementById("menu").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("game").style.display="block";
+ showQuestion();
+}
+function showQuestion(){
+ clearInterval(autoTimer); answerLocked=false;
+ const qd=questions[idx];
+ document.getElementById("meta").innerHTML=`<span class="badge">${names[level]}</span> <span class="badge">السؤال ${idx+1} / ${questions.length}</span> <span class="badge">العلامة ${score}</span>`;
+ document.getElementById("bar").style.width=((idx)/questions.length*100)+"%";
+ document.getElementById("question").innerHTML=`${qd.type==="ورقي"?"✍️ سؤال ورقي":"📝 سؤال مؤتمت"}<br>${qd.q}`;
+ const ans=document.getElementById("answers");
+ ans.innerHTML="";
+ if(qd.type==="اختيار"){
+   qd.a.forEach((v,i)=>{
+     const b=document.createElement("button");
+     b.className="answer"; b.textContent=v; b.onclick=()=>answerMC(i); ans.appendChild(b);
+   });
+ }else{
+   const b=document.createElement("button"); b.className="secondary"; b.textContent="حليت على الورقة — عرض سلم الحل"; b.onclick=()=>showPaperSolution(); ans.appendChild(b);
+ }
+ document.getElementById("solution").style.display="none";
+ const next=document.getElementById("next");
+ next.style.display="none";
+ next.textContent="➡️ السؤال التالي";
+ startQuestionTimer(times[level]);
+}
+function startQuestionTimer(seconds){
+ let left=seconds; const t=document.getElementById("timer");
+ t.textContent="⏱️ وقت السؤال: "+format(left);
+ const timer=setInterval(()=>{
+   if(answerLocked){clearInterval(timer);return}
+   left--; t.textContent="⏱️ وقت السؤال: "+format(Math.max(left,0));
+   if(left<=0){clearInterval(timer); if(!answerLocked){answerLocked=true; showSolution(false,true);}}
+ },1000);
+ window.currentTimer=timer;
+}
+function format(s){let m=Math.floor(s/60),r=s%60;return m+":"+String(r).padStart(2,"0")}
+function answerMC(choice){
+ if(answerLocked)return;
+ answerLocked=true; clearInterval(window.currentTimer);
+ const qd=questions[idx];
+ document.querySelectorAll(".answer").forEach((b,i)=>{b.disabled=true;if(i===qd.c)b.classList.add("correct");if(i===choice&&choice!==qd.c)b.classList.add("wrong")});
+ const ok=choice===qd.c;if(ok)score++;
+ showSolution(ok,false);
+}
+function showPaperSolution(){
+ if(answerLocked)return;
+ answerLocked=true; clearInterval(window.currentTimer);
+ showSolution(null,false);
+}
+function showSolution(ok,timedOut){
+ const qd=questions[idx], sol=document.getElementById("solution");
+ let head=timedOut?"⏰ انتهى وقت الحل":"📘 سلم الحل الوزاري";
+ let body="";
+ if(qd.type==="اختيار"){
+   body+=(ok?"✅ إجابة صحيحة":"❌ إجابة غير صحيحة")+"<br>";
+   body+="<b>الجواب الصحيح:</b> "+qd.a[qd.c]+"<br><br>";
+ }
+ body+="<h3>"+head+"</h3>";
+ body+=qd.s.map((x,i)=>`<div><b>${i+1})</b> ${x}</div>`).join("");
+ if(qd.answer)body+="<br><b>النتيجة:</b> "+qd.answer;
+ sol.innerHTML=body;sol.style.display="block";
+ document.getElementById("timer").textContent="📖 وقت مراجعة الحل: 10 ثواني";
+ let left=10;
+ const next=document.getElementById("next");next.style.display="block";
+ next.textContent="⏳ الانتقال للسؤال التالي خلال 10 ثواني";
+ clearInterval(autoTimer);
+ autoTimer=setInterval(()=>{
+   left--;next.textContent=left>0?"⏳ الانتقال للسؤال التالي خلال "+left+" ثواني":"➡️ السؤال التالي";
+   if(left<=0){clearInterval(autoTimer);goNext();}
+ },1000);
+}
+function goNext(){
+ clearInterval(autoTimer);
+ idx++;
+ if(idx>=questions.length)finish(); else showQuestion();
+}
+function finish(){
+ document.getElementById("game").style.display="none";
+ const r=document.getElementById("result");r.style.display="block";
+ const pct=Math.round(score/questions.length*100);
+ r.innerHTML=`<h1>🏆 انتهى المستوى</h1><p style="font-size:24px">علامتك: ${score} / ${questions.length}</p><p>النسبة: ${pct}%</p><p>${pct>=85?"🔥 ممتاز جداً":"💪 تابع التدريب، أنت قادر توصل للأعلى"}</p><button class="secondary" onclick="location.reload()">🔄 العودة لاختيار مستوى</button>`;
+}
+</script>
+</body>
+</html>
